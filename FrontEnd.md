@@ -6,7 +6,7 @@ Relatively little checking is done at this stage; in particular baud rates must 
 
 Then it's just a matter of invoking the core functions:
 
-1 Create a "context" to control the application.
-2 Create a backend for the serial connection and attach it to the context.
-3 Attach the log file descriptor to the context.
-4 Run the core logic.
+1. Create a "context" to control the application.
+2. Create a backend for the serial connection and attach it to the context.
+3. Attach the log file descriptor to the context.
+4. Run the core logic.
