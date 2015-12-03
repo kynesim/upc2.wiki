@@ -16,6 +16,8 @@ typedef struct up_bio_struct {
 
 The `ctx` field is provided for the private use of the back-end; to the rest of the system it is an opaque handle.
 
+_(RMJ: unfortunately the overall system context is also called `ctx`, sowing confusion and despondency among those reading the code for the first time.  I am about to visit this with fire and the sword...)_
+
 Conventionally the back-end supplies a function to allocate and fill in the structure: see `up_bio_serial_create()` for an example.
 
 A back-end for general serial communications is supplied in `src/up_bio_serial.c`.  Alternative implementations for less straightforward devices (wireless dongles, smoke signals, the flight paths of migrating starlings...) can be added as needed.  These may need additional parameters from the [[front-end|FrontEnd]] command-line parser, and potentially extra functions in the `up_bio_t` structure.  If extra functions are required, dummy functions for existing back-ends will need to be written.
