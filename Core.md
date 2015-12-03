@@ -1,4 +1,4 @@
-# UPC2 Core
+# Upc2 Core
 
 ## Core Structures
 
