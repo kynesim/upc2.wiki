@@ -14,5 +14,5 @@ The code can be broken down into:
 
 * **[[Core system|Core]]:** the core logic for running bootloads and the console.  Alternative applications may need tweaks to these functions.  Additional console escapes will be implemented here, and additional protocols need linking in here.
 
-* **Protocols:** functions to implement the individual download protocols.
+* **[[Protocols]]:** functions to implement the individual download protocols.
 
