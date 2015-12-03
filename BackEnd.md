@@ -4,7 +4,7 @@ Communications Back Ends are represented to the rest of the system through the t
 
 ```
 typedef struct up_bio_struct {
-    void *ctx;
+    void *handle;
     int (*poll_fd)(struct up_bio_struct *bio);
     int (*read)(struct up_bio_struct *bio, uint8_t *bytes, int nr);
     int (*write)(struct up_bio_struct *bio, const uint8_t *bytes, int nr);
@@ -14,9 +14,7 @@ typedef struct up_bio_struct {
 } up_bio_t;
 ```
 
-The `ctx` field is provided for the private use of the back-end; to the rest of the system it is an opaque handle.
-
-_(RMJ: unfortunately the overall system context is also called `ctx`, sowing confusion and despondency among those reading the code for the first time.  I am about to visit this with fire and the sword...)_
+The `handle` field is provided for the private use of the back-end; to the rest of the system it is an opaque handle.
 
 Conventionally the back-end supplies a function to allocate and fill in the structure: see `up_bio_serial_create()` for an example.
 
