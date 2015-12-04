@@ -7,7 +7,6 @@ The primary system structure is the system context, defined in `include/upc2/up.
 ```
 typedef struct up_context_struct {
     up_bio_t      *bio;
-    int            grouchfsm;
     int            cur_arg;
     int            ttyfd;
     int            ttyflags;
@@ -18,8 +17,6 @@ typedef struct up_context_struct {
 ```
 
 The `bio` field is a pointer to the [[back-end structure|BackEnd]].  All communications with the target device should go through this structure.
-
-The `grouchfsm` field is a variable used by the grouch protocol.  Other protocols may re-use it for their own purposes, and may similarly define extra fields in the context.  _(RMJ: really we could do with a union of protocol-specific storage, but with only grouch needing any it's not currently worth it.)_
 
 `cur_arg` is used by the core logic as an index into the array of [[parsed arguments|FrontEnd]] it is given.  Nothing outside the core should fiddle with it.
 
@@ -36,6 +33,5 @@ The core logic can be found in `src/up.c`.  It is about to get a major overhaul,
 ## TODO:
 
 * Sort out upload/console state, and the passing of keyboard input to the serial output
-* Protocol handling is clumsy, needs to be more easily extensible.  This also affects the [[front-end|FrontEnd]] argument parsing.
 * The split `C-a` handling makes me (RMJ) nervous.
 * It's currently the core logic that decides the console will be stdin/stdout, despite being able to support any file descriptor-based connection.  This should be the application's decision in the front-end.
