@@ -38,8 +38,30 @@ The core logic is implemented by the function `up_become_console()` in `src/up.c
 
 Processing then proceeds in three stages.
 
-## TODO:
+### Start Console
 
-* Sort out upload/console state, and the passing of keyboard input to the serial output
-* The split `C-a` handling makes me (RMJ) nervous.
-* It's currently the core logic that decides the console will be stdin/stdout, despite being able to support any file descriptor-based connection.  This should be the application's decision in the front-end.
+The function `up_start_console()` is called to alter the terminal attributes of `stdin` to be suitable for a remote console, for example not interpreting `C-c` as a `SIGINT`.  The original attributes are stashed in the system context as described above.  If an input socket other than `stdin` is to be used, this function will need some changes.
+
+The core logic also calls the `prepare` entry point (if any) of the [[protocol descriptor|Protocols]] of the first boot stage in preparation for the main loop, and checks to see if the first boot stage should start in console mode (see below).
+
+### Operate Console
+
+The function `up_operate_console()` is called repeatedly to operate the core logic.  It takes the following steps:
+
+* The serial input and console input are polled, timing out after a second.  The results of the polling are subsequently ignored, so all this really does is introduce slightly random delays and catch comms errors.
+
+* The serial input is read in a non-blocking manner.  If this results in any bytes of input, these are copied to the console output and logged.
+
+* If the core logic is not in console mode, the `transfer` function for the current protocol is called.  If this reports that the upload is finished, it will call the `complete` entry point of this boot stage and advance to the next boot stage, calling the `prepare` entry point of the new protocol and re-evaluating whether the system should be in console mode or not.  If there is no file to upload or the boot stage is explicitly flagged as deferred, the system will go into console mode.
+
+    Note that the transfer function may last for an arbitrarily long time.  It is perfectly permissible (and usual) for the entire upload to be done in a single call to the function.
+
+* The console input is read in a non-blocking manner.  If this results in any bytes of input, they are checked for [[escape sequences|Escapes]] (which are removed and interpreted) and then copied to the serial output.  _(RMJ: arguably the latter should only happen in console mode.)_
+
+The main loop is exited when the function returns a negative value.  In practise this is almost always because the user pressed `C-a x`.
+
+### Finish Console
+
+The core logic finishes up by calling the the `complete` entry point of the current (final) boot stage protocol, then calls `up_finish_console()` to restore the terminal attributes of the console.
+
+It is presumed that the front-end will call the `shutdown` entry of all protocols that it initialised, and close all the files it opened.
