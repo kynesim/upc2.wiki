@@ -56,7 +56,7 @@ The function `up_operate_console()` is called repeatedly to operate the core log
 
     Note that the transfer function may last for an arbitrarily long time.  It is perfectly permissible (and usual) for the entire upload to be done in a single call to the function.
 
-* The console input is read in a non-blocking manner.  If this results in any bytes of input, they are checked for [[escape sequences|Core#Escapes]] (which are removed and interpreted) and then copied to the serial output.  _(RMJ: arguably the latter should only happen in console mode.)_
+* The console input is read in a non-blocking manner.  If this results in any bytes of input, they are checked for escape sequences (which are removed and interpreted) and then copied to the serial output.  _(RMJ: arguably the latter should only happen in console mode -- see below.)_
 
 The main loop is exited when the function returns a negative value.  In practise this is almost always because the user pressed `C-a x`.
 
