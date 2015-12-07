@@ -56,7 +56,7 @@ The function `up_operate_console()` is called repeatedly to operate the core log
 
     Note that the transfer function may last for an arbitrarily long time.  It is perfectly permissible (and usual) for the entire upload to be done in a single call to the function.
 
-* The console input is read in a non-blocking manner.  If this results in any bytes of input, they are checked for [[escape sequences|Escapes]] (which are removed and interpreted) and then copied to the serial output.  _(RMJ: arguably the latter should only happen in console mode.)_
+* The console input is read in a non-blocking manner.  If this results in any bytes of input, they are checked for [[escape sequences|#Escapes]] (which are removed and interpreted) and then copied to the serial output.  _(RMJ: arguably the latter should only happen in console mode.)_
 
 The main loop is exited when the function returns a negative value.  In practise this is almost always because the user pressed `C-a x`.
 
@@ -65,3 +65,17 @@ The main loop is exited when the function returns a negative value.  In practise
 The core logic finishes up by calling the the `complete` entry point of the current (final) boot stage protocol, then calls `up_finish_console()` to restore the terminal attributes of the console.
 
 It is presumed that the front-end will call the `shutdown` entry of all protocols that it initialised, and close all the files it opened.
+
+## Escapes
+
+The system recognises a number of escape sequences, all beginning with `C-a`.  Most of these sequences should only be used in console mode, and may or may not be noted in upload mode.  The sequences currently recognised are:
+
+* `C-a x` quits the application.  This works in all modes.
+* `C-a C-a` passes a literal `C-a` through to the serial back-end.
+* `C-a l` lists the boot stages parsed by the command-line logic.  The current boot stage is indicated with an asterisk.
+* `C-a 0` selects boot stage 0 as the current boot stage.  It remains in console mode; to execute the boot stage, type `C-a c`.  Similarly, `C-a 1` selects boot stage 1, `C-a 2` selects boot stage 2, and so on up to `C-a 9` selecting boot stage 9.
+* `C-a n` selects the next boot stage.  Again, it remains in console mode.
+* `C-a p` similarly selects the previous boot stage.
+* `C-a c` continues the boot at the current boot stage, switching from console mode into upload mode.
+
+_(RMJ: sort out console input reading.  Arguably we should not read the console input if we are not in console mode, except by calling `utils_check_critical_control()` to catch `C-a x` interrupts.)_
